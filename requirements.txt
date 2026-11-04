@@ -1,0 +1,27 @@
+# ==============================================================================
+# AUTO BOT MULTI-DEVICE: DEPENDENCIES & LIBRARIES
+# Generated from D:\antigravity_data\AutoBot_MultiDevice\TOOLS_LIBS_FUNCTIONS.md
+# ==============================================================================
+
+# [PHAN 2] Memory Manipulation (RAM Reading / Writing / Pattern Scan)
+pymem>=1.13.0
+
+# [PHAN 3] Vision & YOLO Object Detection
+onnxruntime>=1.18.0
+opencv-python-headless>=4.10.0
+numpy>=1.26.0
+ultralytics>=8.2.0
+
+# [PHAN 4] Android Control & High-speed Streaming (ADB & Scrcpy)
+pure-python-adb>=0.3.0.dev0
+
+# [PHAN 5] Remote & Network (Remote Mesh & WebSocket Server/Client)
+websockets>=12.0
+requests>=2.31.0
+
+# [PHAN 7] GUI & Portable Packaging
+customtkinter>=5.2.0
+pillow>=10.0.0
+nuitka>=2.3.0
+ordered-set>=4.1.0
+zstandard>=0.22.0

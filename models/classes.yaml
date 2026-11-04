@@ -1,0 +1,8 @@
+# AutoBot MultiDevice YOLO Target Classes Configuration
+names:
+  0: button
+  1: popup_close
+  2: target
+  3: reward
+  4: icon
+  5: alert

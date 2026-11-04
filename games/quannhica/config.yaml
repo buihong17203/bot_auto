@@ -1,0 +1,9 @@
+name: "Quan Nhi Ca"
+code: "quannhica"
+package_name: "com.game.quannhica"
+resolution: [1280, 720]
+timeout_loading: 30
+daily_tasks:
+  - "attendance"
+  - "claim_online"
+  - "boss_sweep"

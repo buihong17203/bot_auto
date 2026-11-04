@@ -1,0 +1,9 @@
+name: "NTA Game"
+code: "nta"
+package_name: "com.nta.game"
+resolution: [1280, 720]
+timeout_loading: 30
+daily_tasks:
+  - "daily_checkin"
+  - "auto_sweep"
+  - "event_rewards"

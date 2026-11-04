@@ -1,0 +1,9 @@
+name: "Dai Chien Tam Quoc"
+code: "dc3q"
+package_name: "com.vplay.dc3q"
+resolution: [1280, 720]
+timeout_loading: 30
+daily_tasks:
+  - "attendance"
+  - "claim_mail"
+  - "quoc_chien"
