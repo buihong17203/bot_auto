@@ -26,7 +26,7 @@ class BaseGame(ABC):
         self.actions = GameActions(device=self.device, detector=self.detector, adb_manager=self.adb)
 
     def log(self, message: str):
-        print(f"[{self.game_name} | {getattr(self.device, 'serial', 'DEV')}] {message}")
+        print(f"[{self.game_name} | {getattr(self.device, 'serial', 'DEV')}] {message}", flush=True)
 
     def start(self, timeout: int = 45) -> bool:
         self.log(f"Dang khoi dong game: {self.package_name}")

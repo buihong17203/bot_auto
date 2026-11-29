@@ -20,6 +20,7 @@ if PROJECT_ROOT not in sys.path:
 from models import ADBManager
 from games.base_game import BaseGame
 from actions.account_manager import Account
+from .app import mo_game
 
 GAME_NAME = "Quan Nhi Ca"
 GAME_CODE = "quannhica"
@@ -185,11 +186,24 @@ class QuanNhiCaDispatcher(BaseGame):
         self.log("========== HOAN TAT QUY TRINH QUAN NHI CA ==========")
         return True
 
+    def is_game_open(self) -> bool:
+        """Dau nao con Quan Nhi Ca: Goi module app/mo_game de kiem tra"""
+        return mo_game.is_open(self.actions, self.package_name)
+
+    def open_game_if_needed(self) -> bool:
+        """Dau nao con Quan Nhi Ca: Goi module app/mo_game de mo game neu chua mo"""
+        return mo_game.run(self.actions, self.package_name)
+
     def run(self):
         """Diem bat dau dieu phoi cac nhiem vu cua game Quan Nhi Ca"""
-        print(f"[{GAME_NAME}] Bat dau dieu phoi tren thiet bi: {getattr(self.device, 'serial', 'Unknown')}")
+        print(f"\n[{GAME_NAME}] Bat dau dieu phoi tren thiet bi: {getattr(self.device, 'serial', 'Unknown')}")
+        if self.is_game_open():
+            self.log(">>> [Quan Nhi Ca] Game DA MO SAN tren man hinh! Chay tiep toan bo nhiem vu...")
+        else:
+            self.log(">>> [Quan Nhi Ca] Game CHUA MO. Tien hanh mo game len...")
+            self.open_game_if_needed()
         self.run_daily_tasks()
-        print(f"[{GAME_NAME}] Hoan tat chuoi dieu phoi.")
+        print(f"[{GAME_NAME}] Hoan tat toan bo chuoi dieu phoi tren thiet bi!\n")
 
 
 QuanNhiCaGame = QuanNhiCaDispatcher

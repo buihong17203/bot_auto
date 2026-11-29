@@ -16,6 +16,7 @@ Cach su dung tu terminal / cmd / powershell:
 
 import os
 import sys
+import time
 import argparse
 
 # Dam bao root directory nam trong sys.path
@@ -103,8 +104,21 @@ def main():
             print("Da thoat chuong trinh.")
             return
 
-    # 3. Thuc thi dieu phoi
-    dispatch(game_choice, selected_device)
+    # 3. Thuc thi dieu phoi (Ho tro chay da luong song song tren tat ca thiet bi)
+    if args.device or len(devices) == 1:
+        dispatch(game_choice, selected_device)
+    else:
+        print(f"\n>>> [TRAM DIEU PHOI LON] Phat hien {len(devices)} thiet bi ket noi ({', '.join(d.serial for d in devices)}).")
+        print(f">>> Kich hoat {len(devices)} luong chay song song...")
+        import threading
+        threads = []
+        for dev in devices:
+            t = threading.Thread(target=dispatch, args=(game_choice, dev), name=f"Worker-{dev.serial}")
+            threads.append(t)
+            t.start()
+            time.sleep(2.0)
+        for t in threads:
+            t.join()
 
 if __name__ == "__main__":
     main()

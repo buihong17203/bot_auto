@@ -7,7 +7,7 @@ import csv
 import os
 import time
 from dataclasses import dataclass
-from threading import Lock
+from threading import RLock
 
 @dataclass
 class Account:
@@ -22,7 +22,7 @@ class AccountManager:
         self.accounts_file = accounts_file
         self.runtime_file = runtime_file or accounts_file.replace(".csv", "_runtime.csv")
         self.accounts: list[Account] = []
-        self._lock = Lock()
+        self._lock = RLock()
         self.load_accounts()
 
     def load_accounts(self) -> list[Account]:
@@ -34,9 +34,9 @@ class AccountManager:
         with open(self.accounts_file, "r", encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
             for i, row in enumerate(reader):
-                acc_id = row.get("id") or str(i + 1)
-                user = row.get("username") or row.get("user") or ""
-                pwd = row.get("password") or row.get("pass") or ""
+                acc_id = row.get("id") or row.get("stt") or str(i + 1)
+                user = row.get("username") or row.get("user") or row.get("tk") or row.get("tên tk") or ""
+                pwd = row.get("password") or row.get("pass") or row.get("mk") or ""
                 server = row.get("server") or "1"
                 loaded.append(Account(id=acc_id, username=user, password=pwd, server=server, extra=row))
         self.accounts = loaded
@@ -51,22 +51,27 @@ class AccountManager:
         with open(self.runtime_file, "r", encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
             for row in reader:
-                status_map[row["id"]] = row
+                r_id = row.get("id") or row.get("stt")
+                if r_id:
+                    status_map[str(r_id).strip()] = row
         return status_map
 
-    def get_next_available_account(self) -> Account | None:
-        """Lay tai khoan tiep theo chua hoan thanh (chua co status DONE hoac ERROR)"""
+    def get_next_available_account(self, worker_tag: str = "") -> Account | None:
+        """Lay tai khoan tiep theo chua hoan thanh (chua co status DONE hoac RUNNING/ERROR)"""
         with self._lock:
             runtime = self.get_runtime_status()
             for acc in self.accounts:
-                state = runtime.get(acc.id, {})
-                status = state.get("status", "READY")
-                attempts = int(state.get("attempts", 0))
+                state = runtime.get(acc.id) or runtime.get(acc.username, {})
+                status = state.get("status") or state.get("trạng thái", "READY")
+                attempts = int(state.get("attempts") or state.get("số lần thử", 0) or 0)
 
-                if status == "DONE":
+                if status in ("DONE", "RUNNING"):
                     continue
                 if status == "ERROR" and attempts >= 3:
                     continue
+                
+                # Dat ngay sang RUNNING de luong khac khong lay trung
+                self.update_account_status(acc.id, "RUNNING", last_task="START", note=f"Worker: {worker_tag}" if worker_tag else "")
                 return acc
             return None
 
@@ -96,5 +101,9 @@ class AccountManager:
             with open(self.runtime_file, "w", encoding="utf-8-sig", newline="") as f:
                 writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
                 writer.writeheader()
+                seen_ids = set()
                 for row in runtime.values():
-                    writer.writerow(row)
+                    rid = str(row.get("id", "")).strip()
+                    if rid and rid not in seen_ids:
+                        seen_ids.add(rid)
+                        writer.writerow(row)

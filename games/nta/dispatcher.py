@@ -20,6 +20,7 @@ if PROJECT_ROOT not in sys.path:
 from models import ADBManager
 from games.base_game import BaseGame
 from actions.account_manager import Account
+from .app import mo_game
 
 GAME_NAME = "NTA Game"
 GAME_CODE = "nta"
@@ -180,11 +181,24 @@ class NTADispatcher(BaseGame):
         self.log("========== HOAN TAT QUY TRINH NTA ==========")
         return True
 
+    def is_game_open(self) -> bool:
+        """Dau nao con NTA: Goi module app/mo_game de kiem tra"""
+        return mo_game.is_open(self.actions, self.package_name)
+
+    def open_game_if_needed(self) -> bool:
+        """Dau nao con NTA: Goi module app/mo_game de mo game neu chua mo"""
+        return mo_game.run(self.actions, self.package_name)
+
     def run(self):
         """Diem bat dau dieu phoi cac nhiem vu cua game NTA"""
-        print(f"[{GAME_NAME}] Bat dau dieu phoi tren thiet bi: {getattr(self.device, 'serial', 'Unknown')}")
+        print(f"\n[{GAME_NAME}] Bat dau dieu phoi tren thiet bi: {getattr(self.device, 'serial', 'Unknown')}")
+        if self.is_game_open():
+            self.log(">>> [NTA] Game DA MO SAN tren man hinh! Chay tiep toan bo nhiem vu...")
+        else:
+            self.log(">>> [NTA] Game CHUA MO. Tien hanh mo game len...")
+            self.open_game_if_needed()
         self.run_daily_tasks()
-        print(f"[{GAME_NAME}] Hoan tat chuoi dieu phoi.")
+        print(f"[{GAME_NAME}] Hoan tat toan bo chuoi dieu phoi tren thiet bi!\n")
 
 
 NTAGame = NTADispatcher

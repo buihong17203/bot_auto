@@ -11,9 +11,68 @@ import xml.etree.ElementTree as ET
 LOGGER = logging.getLogger("bot_auto")
 
 class AppController:
-    def __init__(self, adb_manager, device):
+    def __init__(self, adb_manager, device, gestures=None):
         self.adb = adb_manager
         self.device = device
+        self.gestures = gestures
+
+    def set_gestures(self, gestures):
+        self.gestures = gestures
+
+    def get_current_focus_package(self) -> str:
+        """Lay ten package cua cua so dang thuc su active tren man hinh (foreground)"""
+        try:
+            output = self.adb.shell(self.device, "dumpsys window")
+            last_focus_pkg = ""
+            for line in output.splitlines():
+                if "mCurrentFocus=Window{" in line:
+                    m = re.search(r"mCurrentFocus=Window\{[^\}]*\s+([^\s/]+)/", line)
+                    if m:
+                        last_focus_pkg = m.group(1).strip()
+            return last_focus_pkg
+        except Exception:
+            return ""
+
+    def is_game_open_and_active(self, package_names) -> bool:
+        """Kiem tra xem package co dang active o foreground hay khong"""
+        if isinstance(package_names, str):
+            package_names = [package_names]
+        current_pkg = self.get_current_focus_package()
+        return current_pkg in package_names
+
+    def physical_open_game(self, package_name: str, app_name: str = "Đại Chiến", activity: str = None) -> bool:
+        """Mo game bang thao tac vat ly that"""
+        # 1. Neu game da mo san -> khong can mo lai
+        if self.is_game_open_and_active(package_name):
+            LOGGER.info("Game %s da mo san tren man hinh.", package_name)
+            return True
+
+        LOGGER.info("Bat dau mo game %s (%s) bang thao tac vat ly that...", package_name, app_name)
+
+        # 2. Thu tim icon game tren man hinh launcher (Home) va cham vat ly
+        icon_coords = None
+        if app_name:
+            icon_coords = self.find_node_by_text(app_name)
+
+        if icon_coords and self.gestures:
+            LOGGER.info("Tim thay icon '%s' tai toa do %s, tien hanh cham vat ly that...", app_name, icon_coords)
+            self.gestures.human_tap(icon_coords[0], icon_coords[1])
+            time.sleep(3.0)
+        else:
+            # Mo ung dung thong qua launcher intent roi cham vat ly de active focus
+            self.open_game(package_name, activity=activity)
+            time.sleep(2.0)
+            if self.gestures:
+                self.gestures.human_tap(480, 270)
+
+        # 3. Cho doi game mo len
+        for _ in range(15):
+            time.sleep(1.0)
+            if self.is_game_open_and_active(package_name):
+                LOGGER.info("Game %s da mo thanh cong!", package_name)
+                return True
+
+        return self.is_game_open_and_active(package_name)
 
     def open_game(self, package_name: str, activity: str = None) -> bool:
         """Khoi dong game thong qua package name hoac monkey launcher"""
@@ -72,6 +131,10 @@ class AppController:
 
     def dump_ui_xml(self) -> str:
         """Dump UI Automator XML hierarchy de doc truc tiep text va toa do component"""
+        now = time.time()
+        if hasattr(self, '_xml_cache') and hasattr(self, '_xml_time'):
+            if now - self._xml_time < 1.0:
+                return self._xml_cache
         remote_path = "/sdcard/window_dump.xml"
         try:
             self.adb.shell(self.device, f"rm -f {remote_path}")
@@ -79,6 +142,8 @@ class AppController:
             xml_str = self.adb.shell(self.device, f"cat {remote_path}")
             self.adb.shell(self.device, f"rm -f {remote_path}")
             if xml_str and xml_str.lstrip().startswith("<?xml"):
+                self._xml_cache = xml_str
+                self._xml_time = now
                 return xml_str
             return ""
         except Exception as e:

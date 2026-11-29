@@ -44,6 +44,7 @@ from .memory import (
 )
 
 from .vision import YOLODetector
+from .hybrid_controller import HybridEngine, MemoryFrameCapture, MemoryStateWatcher
 from .adb import ADBManager
 from .stream import ScrcpyStream
 from .network import (

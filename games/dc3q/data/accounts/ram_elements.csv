@@ -1,0 +1,50 @@
+﻿element_id,screen,element_type,x,y,width,height,confidence,template_name,source,last_updated,description
+btn_avatar_home,HOME,button,35,45,120,120,0.964,screen_avatar_home.png,RAM_DC_50FPS,2026-11-29 15:36:47,Avatar nhan vat goc tren ben trai mo Thong tin cua toi
+icon_quan_su,HOME,icon,51,488,70,70,0.999,screen_quan-su_01.png,RAM_DC_50FPS,2026-11-29 15:36:47,Icon Quan Su duoi cung man hinh Home
+icon_tam_quoc_lenh,HOME,icon,105,490,70,70,0.95,screen_tam-quoc-lenh_01.png,RAM_DC_50FPS,2026-11-29 15:36:47,Icon Tam Quoc Lenh sảnh chinh
+icon_hoat_dong,HOME,icon,40,305,65,65,0.9,screen_hoat-dong_01.png,RAM_DC_50FPS,2026-11-29 15:36:47,Icon Hoat Dong diem danh nhan qua
+icon_nhiem_vu,HOME,icon,40,150,65,65,0.9,screen_nhiem-vu_01.png,RAM_DC_50FPS,2026-11-29 15:36:47,Icon Nhiem Vu ngay
+icon_xa_giao,HOME,icon,845,500,65,65,0.9,screen_xa-giao_01.png,RAM_DC_50FPS,2026-11-29 15:36:47,Icon Xa Giao the luc ban be
+icon_quoc_chien,HOME,icon,900,210,65,65,0.9,screen_quoc-chien_01.png,RAM_DC_50FPS,2026-11-29 15:36:47,Icon Quoc Chien bai mien chien
+icon_cua_hang,HOME,icon,820,150,65,65,0.9,screen_cua-hang_01.png,RAM_DC_50FPS,2026-11-29 15:36:47,Icon Cua Hang
+icon_quan_doan,HOME,icon,750,500,65,65,0.9,screen_quan-doan_01.png,RAM_DC_50FPS,2026-11-29 15:36:47,Icon Quan Doan
+btn_menu_sukien_dong,HOME,button,729,62,50,50,0.999,screen_home_menu_sukien_dangdong.png,RAM_DC_50FPS,2026-11-29 15:36:47,Nut mui ten mo menu su kien khi dang dong
+btn_menu_sukien_mo,HOME,button,729,62,50,50,0.999,screen_home_menu_sukien_dangmo.png,RAM_DC_50FPS,2026-11-29 15:36:47,Nut mui ten dong menu su kien khi dang mo
+header_thong_tin_cua_toi,THONG_TIN_CUA_TOI,header,480,25,400,50,0.95,screen_text_popup_thongtincuatoi.png,RAM_DC_50FPS,2026-11-29 15:36:47,Thanh tieu de form Thong tin cua toi
+btn_ttct_tuychon,THONG_TIN_CUA_TOI,button,874,481,80,60,0.999,screen_button_ttct-tuychon.png,RAM_DC_50FPS,2026-11-29 15:36:47,Nut banh rang Tuy chon goc duoi ben phai
+content_profile_uid,THONG_TIN_CUA_TOI,content,235,95,170,40,0.98,crop_profile_uid,RAM_DC_50FPS,2026-11-29 15:36:47,Vung text chua UID tai khoan
+content_profile_level,THONG_TIN_CUA_TOI,content,190,129,60,38,0.98,crop_profile_level,RAM_DC_50FPS,2026-11-29 15:36:47,Vung text chua Cap do nhan vat
+content_profile_name,THONG_TIN_CUA_TOI,content,297,129,165,38,0.98,crop_profile_name,RAM_DC_50FPS,2026-11-29 15:36:47,Vung text chua Ten nhan vat
+btn_dong_ttct_x,THONG_TIN_CUA_TOI,button,888,52,45,45,0.95,btn_dong_x_cam,RAM_DC_50FPS,2026-11-29 15:36:47,Nut X dong form Thong tin cua toi
+header_tuy_chon,TUY_CHON,header,480,140,250,50,0.95,screen_text_popup_tuychon.png,RAM_DC_50FPS,2026-11-29 15:36:47,Tieu de popup Tuy chon
+btn_tc_caidatnguoidung,TUY_CHON,button,483,368,180,55,0.95,screen_button_tc_caidatnguoidung.png,RAM_DC_50FPS,2026-11-29 15:36:47,Nut Cai dat nguoi dung
+btn_tc_thoatgame,TUY_CHON,button,483,445,180,55,0.9,btn_thoat_game,RAM_DC_50FPS,2026-11-29 15:36:47,Nut Thoat game
+btn_tc_dong_x,TUY_CHON,button,640,145,40,40,0.92,btn_dong_tuy_chon,RAM_DC_50FPS,2026-11-29 15:36:47,Nut X dong popup Tuy chon
+header_caidatnguoidung,CAI_DAT_NGUOI_DUNG,header,480,170,250,45,0.95,screen_text_popup_caidatnguoidung.png,RAM_DC_50FPS,2026-11-29 15:36:47,Tieu de popup Cai dat nguoi dung
+btn_cdnd_doitaikhoan,CAI_DAT_NGUOI_DUNG,button,485,406,180,50,0.95,screen_button_cdnd_doitaikhoan.png,RAM_DC_50FPS,2026-11-29 15:36:47,Nut Doi tai khoan
+btn_cdnd_dong_x,CAI_DAT_NGUOI_DUNG,button,655,175,40,40,0.92,btn_dong_cdnd,RAM_DC_50FPS,2026-11-29 15:36:47,Nut X dong popup Cai dat nguoi dung
+header_doitaikhoan,DOI_TAI_KHOAN,header,480,210,220,45,0.95,screen_text_popup_doitaikhoan.png.png,RAM_DC_50FPS,2026-11-29 15:36:47,Tieu de hop thoai Doi tai khoan
+btn_dtk_xacnhan,DOI_TAI_KHOAN,button,585,355,140,45,0.95,screen_button_dtk_xacnhan.png.png,RAM_DC_50FPS,2026-11-29 15:36:47,Nut Xac nhan tren hop thoai Doi tai khoan
+btn_dtk_huy,DOI_TAI_KHOAN,button,375,355,140,45,0.92,btn_huy,RAM_DC_50FPS,2026-11-29 15:36:47,Nut Huy tren hop thoai Doi tai khoan
+input_tai_khoan,AUTHEN_LOGIN,input,480,188,646,45,1.0,screen_input_tai-khoan.png,RAM_DC_50FPS,2026-11-29 15:37:41,O nhap tai khoan
+input_mat_khau,AUTHEN_LOGIN,input,480,236,645,55,1.0,screen_input_mat-khau.png,RAM_DC_50FPS,2026-11-29 15:37:41,O nhap mat khau
+btn_dang_nhap,AUTHEN_LOGIN,button,481,305,644,44,1.0,screen_button_dang-nhap.png,RAM_DC_50FPS,2026-11-29 15:37:41,Nut Dang Nhap tren form SDK
+btn_vao_game,AUTHEN_LOGIN,button,480,420,220,55,0.9,btn_vao_game,RAM_DC_50FPS,2026-11-29 15:36:47,Nut Vao Game sanh dang nhap
+btn_x_cap_nhat_thong_tin,AUTHEN_LOGIN,button,788,193,45,45,0.95,btn_x_dong.png,RAM_DC_50FPS,2026-11-29 15:36:47,Nut X dong popup Cap nhat thong tin ca nhan
+tab_que_boi,TAM_QUOC_LENH,tab,180,85,110,40,0.95,tab_queboi,RAM_DC_50FPS,2026-11-29 15:36:47,Tab Que Boi trong Tam Quoc Lenh
+btn_boi_toan_free,TAM_QUOC_LENH,button,480,470,140,45,0.95,btn_boitoan_free,RAM_DC_50FPS,2026-11-29 15:36:47,Nut Boi toan mien phi
+tab_diem_binh,TAM_QUOC_LENH,tab,310,85,110,40,0.95,tab_diembinh,RAM_DC_50FPS,2026-11-29 15:36:47,Tab Diem Binh trong Tam Quoc Lenh
+btn_danh_trong_free,TAM_QUOC_LENH,button,480,470,140,45,0.95,btn_danhtrong_free,RAM_DC_50FPS,2026-11-29 15:36:47,Nut Danh trong mien phi
+btn_dong_tql,TAM_QUOC_LENH,button,905,50,45,45,0.95,btn_dong_tql,RAM_DC_50FPS,2026-11-29 15:36:47,Nut X dong Tam Quoc Lenh ve sanh
+btn_dong_kho_tai_nguyen,RANDOM_EVENT,button,931,29,45,45,0.95,btn_dong_x_cam,RAM_DC_50FPS,2026-11-29 15:36:47,Nut X dong kho tai nguyen/ngan phieu
+btn_chua_cong_ve_lanh_dia,RANDOM_EVENT,button,480,375,180,50,0.95,screen_button_velanhdia.png,RAM_DC_50FPS,2026-11-29 15:36:47,Nut Ve Lanh Dia popup Chua Cong con do chu
+btn_dich_quan_dong,RANDOM_EVENT,button,905,50,45,45,0.95,screen_dong_popup_dichquantapkich.png,RAM_DC_50FPS,2026-11-29 15:36:47,Nut dong popup Dich quan tap kich
+btn_thoat_game_huy,RANDOM_EVENT,button,375,360,140,45,0.95,btn_huy.png,RAM_DC_50FPS,2026-11-29 15:36:47,Nut Huy khi cham nham nut Thoat game
+screen_input_tai-khoan,,,480,186,646,45,1.0,,RAM_DC_50FPS,2026-11-29 19:02:26,
+screen_input_mat-khau_baothieu,,,481,243,650,72,0.701,,RAM_DC_50FPS,2026-11-29 19:02:32,
+screen_button_dang-nhap,,,481,302,644,44,1.0,,RAM_DC_50FPS,2026-11-29 19:02:39,
+screen_input_mat-khau,,,480,233,645,55,0.805,,RAM_DC_50FPS,2026-11-29 16:11:56,
+screen_button_ttct-tuychon,,,920,510,80,60,1.0,,RAM_DC_50FPS,2026-11-29 19:06:03,
+screen_button_tc_caidatnguoidung,,,483,367,269,70,1.0,,RAM_DC_50FPS,2026-11-29 19:06:05,
+screen_button_cdnd_doitaikhoan,,,481,403,116,50,1.0,,RAM_DC_50FPS,2026-11-29 19:06:07,
+screen_button_dtk_xacnhan.png,,,591,354,184,80,1.0,,RAM_DC_50FPS,2026-11-29 19:06:10,
