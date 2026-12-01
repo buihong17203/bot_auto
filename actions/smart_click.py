@@ -157,9 +157,9 @@ class SmartClickController:
         detections = self.detector.detect(frame)
         return [d for d in detections if d['class_name'] == target_label and d['confidence'] >= threshold]
 
-    def click_if_found(self, target_label: str, threshold: float = 0.45, radius: int = 6) -> bool:
+    def click_if_found(self, target_label: str, threshold: float = 0.45, radius: int = 6, frame: np.ndarray = None) -> bool:
         """Neu thay doi tuong qua AI thi click vao tam"""
-        target = self.find_target(target_label, threshold=threshold)
+        target = self.find_target(target_label, threshold=threshold, frame=frame)
         if target:
             cx, cy = target['center']
             self.gestures.human_tap(cx, cy, radius=radius)

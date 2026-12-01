@@ -37,6 +37,17 @@ PACKAGE_ALIASES = ["com.daichien.mobile", "com.vplay.dc3q"]
 class DC3QDispatcher(BaseGame):
     def __init__(self, device=None, config: dict = None):
         cfg = dict(config) if config else {}
+        cfg_file = os.path.join(CURRENT_DIR, "config.yaml")
+        if os.path.exists(cfg_file):
+            try:
+                import yaml
+                with open(cfg_file, "r", encoding="utf-8") as f:
+                    file_cfg = yaml.safe_load(f) or {}
+                for k, v in file_cfg.items():
+                    if k not in cfg:
+                        cfg[k] = v
+            except Exception:
+                pass
         cfg.setdefault('name', GAME_NAME)
         cfg.setdefault('package_name', PACKAGE_NAME)
         dev = device if device is not None else self._detect_device()
@@ -108,21 +119,32 @@ class DC3QDispatcher(BaseGame):
         self.actions.auto_dismiss_popups()
 
     def is_at_home(self) -> bool:
-        # 1. Kiem tra sieu nhanh qua RAM Frame matching sanh chinh DC3Q theo thoi gian thuc
+        # 1. Kiem tra focus: Neu dang o form dang nhap AuthenActivity thi tuyet doi KHONG phai HOME
+        try:
+            focus = self.adb.shell(self.device, "dumpsys window | grep -E 'mCurrentFocus'").strip()
+            if "AuthenActivity" in focus:
+                return False
+        except Exception:
+            pass
+
+        # 2. Kiem tra qua RAM Frame matching cac bieu tuong dac trung cua sanh chinh (HOME)
         frame = self.actions.get_ram_screenshot()
         if frame is None:
             return False
 
-        for tpl_key in [
-            "screen_home_menu_sukien_dangdong",
-            "screen_home_menu_sukien_dangmo",
+        # Su dung cac template dac trung nhat voi nguong tin cay chuan (>= 0.72)
+        home_indicators = [
             "screen_quan-su_01",
             "screen_quan-su_02",
-            "screen_avatar_home",
+            "screen_hoat-dong_01",
+            "screen_hoat-dong_02",
             "screen_tam-quoc-lenh_01",
-            "screen_hoat-dong_01"
-        ]:
-            target = self.actions.find_target(tpl_key, threshold=0.60, frame=frame)
+            "screen_tam-quoc-lenh_02",
+            "screen_avatar_home"
+        ]
+
+        for tpl_key in home_indicators:
+            target = self.actions.find_target(tpl_key, threshold=0.72, frame=frame)
             if target is not None:
                 try:
                     from .app.ram_tracker import tracker
@@ -132,9 +154,6 @@ class DC3QDispatcher(BaseGame):
                 except Exception:
                     pass
                 return True
-
-        if self.actions.smart_click.find_template("quan-su", threshold=0.60, frame=frame) is not None:
-            return True
 
         return False
 
@@ -172,7 +191,7 @@ class DC3QDispatcher(BaseGame):
         LUON LUON doc va cap nhat toa do thoi gian thuc tu RAM Frame.
         """
         self.log("--- THUC HIEN: TAM QUOC LENH (REAL-TIME RAM MATCHING) ---")
-        return tam_quoc_lenh.run(self.actions)
+        return tam_quoc_lenh.run(self.actions, action_lock=self.action_lock)
 
     def task_hoat_dong(self) -> bool:
         self.log("--- THUC HIEN: HOAT DONG & DIEM DANH (THAO TAC VAT LY THAT) ---")
@@ -395,9 +414,9 @@ class DC3QDispatcher(BaseGame):
     def cleanup_monthly_logs(self, max_days: int = 30):
         """
         Tu dong don dep log hang thang:
-        Xoa hoac don dep cac file backup/log cu hon 30 ngay tai d:\\antigravity_data\\.
+        Xoa hoac don dep cac file backup/log cu hon 30 ngay tai docs/accounts_backup/.
         """
-        backup_dir = r"d:\antigravity_data\accounts_backup_daily"
+        backup_dir = os.path.join(PROJECT_ROOT, "docs", "accounts_backup")
         if not os.path.exists(backup_dir):
             return
 
@@ -419,10 +438,37 @@ class DC3QDispatcher(BaseGame):
         if cleaned_count > 0:
             self.log(f"[DON DEP LOG] Da don dep {cleaned_count} file log/backup cu hon {max_days} ngay.")
 
+    @staticmethod
+    def reset_runtime_accounts(runtime_file: str = None, backup_prefix: str = "accounts_runtime_backup") -> str | None:
+        """
+        Sao luu file accounts_runtime.csv sang docs/accounts_backup/ va reset ve trang thai trong ban dau.
+        Tra ve duong dan file backup (neu co sao luu) hoac chuoi rong neu chi reset file.
+        """
+        if not runtime_file:
+            runtime_file = os.path.join(CURRENT_DIR, "data", "accounts", "accounts_runtime.csv")
+
+        backup_dir = os.path.join(PROJECT_ROOT, "docs", "accounts_backup")
+        os.makedirs(backup_dir, exist_ok=True)
+        stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        backup_path = os.path.join(backup_dir, f"{backup_prefix}_{stamp}.csv")
+
+        saved_backup = ""
+        if os.path.exists(runtime_file):
+            try:
+                shutil.copy(runtime_file, backup_path)
+                saved_backup = backup_path
+            except Exception as e:
+                print(f"[CANH BAO] Khong the sao luu runtime: {e}", flush=True)
+
+        os.makedirs(os.path.dirname(runtime_file), exist_ok=True)
+        with open(runtime_file, "w", encoding="utf-8-sig", newline="") as f:
+            f.write("id,status,attempts,last_task,timestamp,note\n")
+        return saved_backup
+
     def check_and_reset_daily_accounts(self, acc_mgr, runtime_file: str, reset_hour: int = 23) -> bool:
         """
         Quan ly Runtime & Chu ky ngay moi (Rollover):
-        - Tu dong sao luu lich su chay moi ngay sang d:\\antigravity_data\\dc3q\\
+        - Tu dong sao luu lich su chay moi ngay sang docs/accounts_backup/
         - Cap nhat accounts.csv, reset trang thai task luc 23:00 (hoac moc gio cau hinh).
         - Don dep log cu.
         """
@@ -445,21 +491,13 @@ class DC3QDispatcher(BaseGame):
             self.log(f"[ROLLOVER] Tu dong sao luu lich su chay va reset runtime accounts...")
             self.log(f"=======================================================")
 
-            # 1. Sao luu file runtime cu sang d:\antigravity_data\dc3q\ (tuan thu quy tac thu muc du an)
-            backup_dir = r"d:\antigravity_data\dc3q\accounts_backup_daily"
-            os.makedirs(backup_dir, exist_ok=True)
-            backup_path = os.path.join(backup_dir, f"runtime_backup_{today_str}_{reset_hour}h.csv")
-            if os.path.exists(runtime_file):
-                try:
-                    shutil.copy(runtime_file, backup_path)
-                    self.log(f"[ROLLOVER] Da sao luu lich su chay sang: {backup_path}")
-                except Exception as e:
-                    self.log(f"[CANH BAO] Khong the sao luu runtime: {e}")
-
-            # 2. Reset runtime.csv ve header sach ban dau
             try:
-                with open(runtime_file, "w", encoding="utf-8-sig", newline="") as f:
-                    f.write("id,status,attempts,last_task,timestamp,note\n")
+                backup_path = self.reset_runtime_accounts(
+                    runtime_file,
+                    backup_prefix=f"runtime_backup_{today_str}_{reset_hour}h"
+                )
+                if backup_path:
+                    self.log(f"[ROLLOVER] Da sao luu lich su chay sang: {backup_path}")
                 self.log("[ROLLOVER] >>> DA LAM MOI ACCOUNTS_RUNTIME.CSV THANH CONG!")
             except Exception as e:
                 self.log(f"[LOI] Khong the lam moi file runtime: {e}")
@@ -489,12 +527,12 @@ class DC3QDispatcher(BaseGame):
         print(f"\n[{GAME_NAME}] Bat dau kiem tra tuan hoan tren thiet bi: {getattr(self.device, 'serial', 'Unknown')}")
 
         # Xac dinh danh sach nhiem vu can chay cho moi tai khoan
-        if tasks is not None:
+        if tasks is not None and len(tasks) > 0:
             active_tasks = tasks
-        elif 'daily_tasks' in self.config and self.config['daily_tasks'] is not None:
-            active_tasks = self.config['daily_tasks']
+        elif self.config.get('daily_tasks'):
+            active_tasks = list(self.config['daily_tasks'])
         else:
-            active_tasks = []
+            active_tasks = ["tam_quoc_lenh"]
         self.log(f">>> [DC3Q] Danh sach tasks duoc kich hoat: {active_tasks}")
 
         # 1. Dau nao con goi module app/mo_game de dam bao game da mo tren man hinh
@@ -661,7 +699,16 @@ def main():
     parser.add_argument("--max-accounts", type=int, default=None, help="So luong tai khoan can chay (mac dinh chay het)")
     parser.add_argument("--continuous", action="store_true", help="Chay lien tuc, tu dong cho den gio reset hang ngay lam moi danh sach va chay tiep")
     parser.add_argument("--tasks", type=str, default=None, help="Danh sach tasks (cach nhau boi dau phay, vd: tam_quoc_lenh,hoat_dong hoac 'all')")
+    parser.add_argument("--reset", action="store_true", help="Sao luu va reset trang thai accounts_runtime.csv ve ban dau")
     args = parser.parse_args()
+
+    if args.reset:
+        backup_path = DC3QDispatcher.reset_runtime_accounts()
+        print(f"[*] Da reset trang thai tai khoan (accounts_runtime.csv) ve trong!", flush=True)
+        if backup_path:
+            print(f"[*] Da sao luu ban cu sang: {backup_path}", flush=True)
+        if not args.tasks and not args.continuous and args.max_accounts is None:
+            return
 
     adb = ADBManager()
     devices = adb.get_devices()

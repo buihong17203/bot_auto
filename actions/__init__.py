@@ -83,14 +83,20 @@ class GameActions:
         """Kiem tra tien trinh gia lap co dang ket noi RAM hay khong"""
         return self.smart_click.is_ram_active()
 
-    def find_target(self, target_label: str, threshold: float = 0.45):
-        return self.smart_click.find_target(target_label, threshold)
+    def find_target(self, target_label: str, threshold: float = 0.45, frame=None):
+        return self.smart_click.find_target(target_label, threshold, frame=frame)
 
-    def find_all_targets(self, target_label: str, threshold: float = 0.45):
-        return self.smart_click.find_all_targets(target_label, threshold)
+    def find_all_targets(self, target_label: str, threshold: float = 0.45, frame=None):
+        return self.smart_click.find_all_targets(target_label, threshold, frame=frame)
 
-    def click_if_found(self, target_label: str, threshold: float = 0.45, radius: int = 6) -> bool:
-        return self.smart_click.click_if_found(target_label, threshold, radius)
+    def find_template(self, template_name: str, threshold: float = 0.65, frame=None):
+        return self.smart_click.find_template(template_name, threshold=threshold, frame=frame)
+
+    def match_template(self, template_img, threshold: float = 0.8, frame=None):
+        return self.smart_click.match_template(template_img, threshold=threshold, frame=frame)
+
+    def click_if_found(self, target_label: str, threshold: float = 0.45, radius: int = 6, frame=None) -> bool:
+        return self.smart_click.click_if_found(target_label, threshold, radius, frame=frame)
 
     def wait_and_click(self, target_label: str, timeout: int = 15, threshold: float = 0.45, poll_interval: float = 1.0) -> bool:
         return self.smart_click.wait_and_click(target_label, timeout, threshold, poll_interval)

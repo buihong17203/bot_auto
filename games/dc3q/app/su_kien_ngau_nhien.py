@@ -451,16 +451,47 @@ class RandomEventManager:
                     return True
 
         # =====================================================================
-        # 5. SU KIEN QUET DONG (DYNAMIC TEMPLATE SCANNER)
+        # 12. SU KIEN NGAU NHIEN: Popup "Tiến giai lệnh bài" (Tam Quốc Lệnh / Battle Pass Promo)
         # =====================================================================
-        for key, (tpl, _) in self._templates_cache.items():
-            if "dong_popup" in key or "button" in key:
+        has_tiengiai = False
+        tiengiai_triggers = [
+            "title_tiengiailenhbai",
+            "header_tiengiailenhbai",
+            "screen_tql_title_tiengiailenh"
+        ]
+        for trig in tiengiai_triggers:
+            if trig in self._templates_cache:
+                tpl, _ = self._templates_cache[trig]
                 pt = self.actions.smart_click.match_template(tpl, threshold=0.72, frame=frame)
                 if pt:
-                    LOGGER.info(f"[DC3Q][Event] >>> PHAT HIEN VA XU LY SU KIEN NGAU NHIEN: {key} tai {pt}")
-                    self.actions.human_tap(*pt)
-                    time.sleep(1.5)
-                    return True
+                    has_tiengiai = True
+                    break
+
+        if has_tiengiai or self._has_text_on_screen(["tiến giai lệnh bài", "thưởng cực nhiều", "phúc lợi thần bí", "tiến giai lệnh bài sẽ mở"]):
+            LOGGER.info("[DC3Q][Event] >>> PHAT HIEN SU KIEN NGAU NHIEN: Popup 'Tiến giai lệnh bài'!")
+            LOGGER.info("[DC3Q][Event] Tien hanh bam nut dong [X] cam de dong popup...")
+
+            # 1. Thu match template nut X tren popup
+            for btn_trig in ["btn_dong_x_tiengiailenhbai", "screen_tql_button_dong_tiengiailenh"]:
+                if btn_trig in self._templates_cache:
+                    tpl, _ = self._templates_cache[btn_trig]
+                    pt = self.actions.smart_click.match_template(tpl, threshold=0.70, frame=frame)
+                    if pt:
+                        LOGGER.info(f"[DC3Q][Event] Da match template nut dong [X] tai {pt}")
+                        self.actions.human_tap(*pt)
+                        time.sleep(1.2)
+                        return True
+
+            # 2. Thu click text dong
+            if self.actions.click_text("đóng"):
+                time.sleep(1.2)
+                return True
+
+            # 3. Fallback toa do nut X goc tren ben phai cua popup (751, 143) tren frame 960x540
+            LOGGER.info("[DC3Q][Event] Cham toa do fallback nut [X] tai (751, 143)...")
+            self.actions.human_tap(751, 143)
+            time.sleep(1.2)
+            return True
 
         return False
 

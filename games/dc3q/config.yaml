@@ -3,4 +3,5 @@ code: "dc3q"
 package_name: "com.daichien.mobile"
 resolution: [960, 540]
 timeout_loading: 30
-daily_tasks: []
+daily_tasks:
+  - "tam_quoc_lenh"
